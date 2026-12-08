@@ -38,8 +38,6 @@ foreach ($role in $roles) {
 
 OpenCode에서 해당 프로젝트를 열고 주 에이전트로 `orchestrator`를 선택합니다. 기존 공유 저장소가 있으면 `git -C ../eqp-modeling-agents pull --ff-only`로 내려받고 설치 명령의 첫 줄을 생략합니다. 이미 등록한 역할은 기존 정의와 비교해 갱신합니다. 위임을 지원하지 않는 도구에서는 역할의 Markdown 본문을 작업 순서대로 적용합니다. 사내 Codemate에서의 등록·위임은 미검증입니다. [OpenCode 에이전트 문서](https://opencode.ai/docs/agents/)
 
-이전 배포본에서 복사한 설비별 정의는 각 대상 프로젝트에 남아 있을 수 있습니다. 범용 역할만 목록에 표시하려면 해당 파일을 `.opencode/agents/` 밖으로 옮깁니다. 공유 저장소에서는 [실습 지침](docs/oneview/roles/)에서 찾을 수 있습니다.
-
 ## 복사해서 쓰는 요청
 
 ```text
@@ -56,7 +54,5 @@ OpenCode에서 해당 프로젝트를 열고 주 에이전트로 `orchestrator`�
 예를 들어 신규 이송 모듈은 사진 근거 → 조립 명세 → 형상 → 검토를 진행합니다. 기존 장비의 트리에서 부품을 선택하는 기능은 뷰어와 검토 역할부터 적용할 수 있습니다.
 
 - [합성 예제로 처음 연습하기](docs/examples/conveyor-module.md)
-- [실제 OneView 작업 사례](docs/oneview/WORKFLOW.md)
-- [공개 OneView 빌드 및 변경 전후 재현](docs/oneview/REPRODUCE.md)
 
 팀 저장소에는 공유 가능한 역할 정의와 문서를 올립니다. 조직 자료와 프로젝트 산출물은 각 팀의 승인된 환경과 저장 위치를 따릅니다.
