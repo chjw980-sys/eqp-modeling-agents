@@ -13,15 +13,18 @@
 | [`viewer`](.opencode/agents/viewer.md) | 뷰어의 부품 선택과 표시, 애니메이션 연결 | 뷰어 변경과 실제 조작 결과 |
 | [`review`](.opencode/agents/review.md) | 근거와 모델·산출물 대조 | 결함 목록과 재현 방법 |
 
-## 자기 프로젝트에 적용하기
+## 사내 프로젝트에 적용하기
 
-작업할 프로젝트 루트의 PowerShell에서 실행합니다. 복사 대상에 이름이 겹치면 변경하기 전에 중단합니다.
+사내 Git에서 이미 내려받은 사본 또는 승인된 경로로 전달받아 압축을 푼 폴더를 준비합니다. 작업할 프로젝트 루트에서 PowerShell을 열어 아래 명령을 실행하고, 공유본의 로컬 폴더 경로를 입력합니다. 설치는 로컬 파일 복사로 진행됩니다. 복사 대상에 이름이 겹치면 변경하기 전에 중단합니다.
 
 ```powershell
-git clone https://github.com/chjw980-sys/eqp-modeling-agents.git ../eqp-modeling-agents
+$sharedRoot = Read-Host '공유본을 내려받거나 압축을 푼 로컬 폴더 경로'
+if ([string]::IsNullOrWhiteSpace($sharedRoot) -or !(Test-Path -LiteralPath $sharedRoot -PathType Container)) {
+    throw 'Select an existing folder containing the shared agent pack'
+}
 $roles = 'orchestrator', 'vision', 'design', 'modeling', 'viewer', 'review'
 $agentDir = './.opencode/agents'
-$sharedDir = '../eqp-modeling-agents/.opencode/agents'
+$sharedDir = Join-Path $sharedRoot '.opencode/agents'
 foreach ($role in $roles) {
     if (!(Test-Path -LiteralPath "$sharedDir/$role.md" -PathType Leaf)) {
         throw "Missing shared agent: $role"
@@ -36,14 +39,14 @@ foreach ($role in $roles) {
 }
 ```
 
-OpenCode에서 해당 프로젝트를 열고 주 에이전트로 `orchestrator`를 선택합니다. 기존 공유 저장소가 있으면 `git -C ../eqp-modeling-agents pull --ff-only`로 내려받고 설치 명령의 첫 줄을 생략합니다. 이미 등록한 역할은 기존 정의와 비교해 갱신합니다. 위임을 지원하지 않는 도구에서는 역할의 Markdown 본문을 작업 순서대로 적용합니다. 사내 Codemate에서의 등록·위임은 미검증입니다. [OpenCode 에이전트 문서](https://opencode.ai/docs/agents/)
+사내에서 OpenCode 형식을 지원하는 환경이라면 대상 프로젝트를 열고 주 에이전트로 `orchestrator`를 선택합니다. 위임을 지원하지 않는 도구에서는 역할의 Markdown 본문을 작업 순서대로 적용합니다. 사내 Codemate에서의 등록과 위임은 미검증입니다. 업데이트는 사내 Git 또는 승인된 배포 경로에서 받은 최신 사본으로 기존 정의와 비교해 반영합니다.
 
 ## 복사해서 쓰는 요청
 
 ```text
 대상 설비/구성: [설비명, 모델 또는 설치 구성]
 작업 범위: [전체 설비 또는 모듈·부품과 요청 변경]
-입력 자료: [승인된 사진·도면·PDF 경로 또는 공개 링크]
+입력 자료: [사내에서 사용이 승인된 사진·도면·PDF의 로컬 또는 사내 공유 경로]
 대상 프로젝트/도구: [현재 프로젝트와 사용하는 3D 도구]
 산출물: [프로젝트 원본, STEP·GLB 등 내보내기 형식, 필요 시 뷰어]
 완료 기준: [필요한 외형, 접점, 동작과 검증 방법]
@@ -55,4 +58,4 @@ OpenCode에서 해당 프로젝트를 열고 주 에이전트로 `orchestrator`�
 
 - [합성 예제로 처음 연습하기](docs/examples/conveyor-module.md)
 
-팀 저장소에는 공유 가능한 역할 정의와 문서를 올립니다. 조직 자료와 프로젝트 산출물은 각 팀의 승인된 환경과 저장 위치를 따릅니다.
+설비 자료는 승인된 로컬 폴더나 사내 공유 경로에서 읽습니다. 모델과 도구는 사내에서 승인된 설정을 사용하고, 결과물은 승인된 프로젝트 경로에 저장합니다.
