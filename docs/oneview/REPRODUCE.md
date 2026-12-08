@@ -1,5 +1,7 @@
 # OneView 재현 가이드
 
+이 문서는 공개 OneView에서 수행한 과거 실습을 재현합니다. 팀의 다른 프로젝트에 적용할 때는 [범용 에이전트 설치](../../README.md#자기-프로젝트에-적용하기)를 사용합니다.
+
 ## 1. 공개 결과물 다시 빌드하기
 
 기준 소스는 커밋 `8d3452c13b0562095e5822b544336aa319bd30ee`입니다. Windows PowerShell과 Node.js `24.18.0`, npm `11.16.0`으로 확인했습니다. Git과 Chrome 또는 Edge를 준비합니다. 의존성 설치에는 npm 레지스트리나 사내 캐시가 필요하며, 빌드된 뷰어는 파일로 열 수 있습니다.
@@ -60,11 +62,11 @@ foreach ($file in $built) {
 
 | 작업 | 기준으로 삼을 공개 버전 | 역할 지침 |
 | --- | --- | --- |
-| CG6300i 사진을 읽고 Wafer Arm 외형 갱신 | [변경 전 `0c1f56e`](https://github.com/chjw980-sys/eqp_modeling/tree/0c1f56e3145e5e6ee5b67d1360b512e48da11126) → [완성 `e5c47eb`](https://github.com/chjw980-sys/eqp_modeling/commit/e5c47eb57761ad606ada402a1a9bc884b791a246) | [PDF 시각 분석](../../.opencode/agents/oneview-pdf-vision.md), [CG6300 모델링](../../.opencode/agents/cg6300-detail.md) |
-| SEMVision의 랙을 본체 밖으로 분리 | [변경 전 `c556f69`](https://github.com/chjw980-sys/eqp_modeling/tree/c556f695b3aabb89095541f2b660f237ea01fc5e) → [통합 `3d09cc5`](https://github.com/chjw980-sys/eqp_modeling/commit/3d09cc59ad9e0cef6ef888ce92142d7ef69d85ec) | [SEMVision 모델링](../../.opencode/agents/semvision-modeling.md) |
-| 설비 전환과 부품 탐색 뷰어 | [변경 전 `6990c5c`](https://github.com/chjw980-sys/eqp_modeling/tree/6990c5c9cf6469bb02ed627ea90e8438abfd1833) → [통합 `c556f69`](https://github.com/chjw980-sys/eqp_modeling/commit/c556f695b3aabb89095541f2b660f237ea01fc5e) | [뷰어 UI](../../.opencode/agents/oneview-workspace-ui.md) |
+| CG6300i 사진을 읽고 Wafer Arm 외형 갱신 | [변경 전 `0c1f56e`](https://github.com/chjw980-sys/eqp_modeling/tree/0c1f56e3145e5e6ee5b67d1360b512e48da11126) → [완성 `e5c47eb`](https://github.com/chjw980-sys/eqp_modeling/commit/e5c47eb57761ad606ada402a1a9bc884b791a246) | [PDF 시각 분석](roles/oneview-pdf-vision.md), [CG6300 모델링](roles/cg6300-detail.md) |
+| SEMVision의 랙을 본체 밖으로 분리 | [변경 전 `c556f69`](https://github.com/chjw980-sys/eqp_modeling/tree/c556f695b3aabb89095541f2b660f237ea01fc5e) → [통합 `3d09cc5`](https://github.com/chjw980-sys/eqp_modeling/commit/3d09cc59ad9e0cef6ef888ce92142d7ef69d85ec) | [SEMVision 모델링](roles/semvision-modeling.md) |
+| 설비 전환과 부품 탐색 뷰어 | [변경 전 `6990c5c`](https://github.com/chjw980-sys/eqp_modeling/tree/6990c5c9cf6469bb02ed627ea90e8438abfd1833) → [통합 `c556f69`](https://github.com/chjw980-sys/eqp_modeling/commit/c556f695b3aabb89095541f2b660f237ea01fc5e) | [뷰어 UI](roles/oneview-workspace-ui.md) |
 
-현재 코드에 작업을 맡기려면 최신 브랜치에서 각 역할의 **요청 예시**를 복사하고 **완료 기준**으로 검사합니다. 과거 구현을 연습할 때는 아래 예시처럼 별도 작업 트리를 만듭니다. 역할 파일은 이 공유 저장소의 `.opencode/agents/`에서 가져오고, 테스트 명령과 지원 기능은 실습 기준 커밋에서 제공하는 범위를 따릅니다. 통합 커밋과 비교할 때는 역할 문서에 적힌 파일 범위로 변경을 좁힙니다.
+현재 코드에 작업을 맡기려면 최신 브랜치에서 각 역할의 **요청 예시**를 복사하고 **완료 기준**으로 검사합니다. 과거 구현을 연습할 때는 아래 예시처럼 별도 작업 트리를 만듭니다. 역할 파일은 이 실습 문서의 [당시 역할 지침](roles/)에서 가져오고, 테스트 명령과 지원 기능은 실습 기준 커밋에서 제공하는 범위를 따릅니다. 통합 커밋과 비교할 때는 역할 문서에 적힌 파일 범위로 변경을 좁힙니다.
 
 ```powershell
 git worktree add -b replay/cg6300 ../oneview-cg6300-replay 0c1f56e3145e5e6ee5b67d1360b512e48da11126

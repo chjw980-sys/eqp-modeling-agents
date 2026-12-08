@@ -1,47 +1,62 @@
 # Equipment 3D Modeling Agents
 
-Equipment 3D OneView 작업에 사용한 역할을 팀원이 가져다 쓸 수 있도록 OpenCode용 Markdown으로 정리했습니다. 에이전트는 맡은 범위의 자료를 읽고, 필요한 작업을 수행한 뒤 수정 사항과 검증 결과를 돌려주는 AI 작업 담당자입니다. 이 저장소는 역할 정의와 공개 재현 문서를 제공합니다.
+설비 모델링에 공통으로 필요한 조사, 조립 명세, 3D 구현, 뷰어 통합과 검증을 역할별로 맡깁니다. 대상 프로젝트의 CAD나 웹 3D 도구, 파일 형식, 좌표계와 모델을 사용합니다. 기존 모델의 일부를 수정하거나 사진과 도면에서 새 조립체를 만드는 작업에 적용할 수 있습니다.
 
-## OneView 작업에 기반한 에이전트
+## 범용 에이전트
 
-| 에이전트 | 입력과 결과 |
-| --- | --- |
-| [`cg6300-detail`](.opencode/agents/cg6300-detail.md) | CG6300 공개 근거를 받아 암·외관을 고치고, 부품 ID와 이송 테스트를 확인합니다. |
-| [`semvision-modeling`](.opencode/agents/semvision-modeling.md) | SEMVision G6/G7 공개 자료를 비교해 외부 전장 랙과 연결부를 구현하고, 격리와 내부 보기를 검사합니다. |
-| [`oneview-workspace-ui`](.opencode/agents/oneview-workspace-ui.md) | 설비 전환·부품 검색·격리 요청을 받아 뷰어를 수정하고, 데스크톱과 오프라인 실행을 확인합니다. |
-| [`oneview-pdf-vision`](.opencode/agents/oneview-pdf-vision.md) | 공개 PDF의 사진을 쪽별로 비교해 보이는 특징과 가려진 부분을 관찰 표로 전달합니다. |
+| 역할 | 맡기는 일 | 산출물 |
+| --- | --- | --- |
+| [`orchestrator`](.opencode/agents/orchestrator.md) | 작업을 나누고 필요한 역할을 호출 | 범위, 검증 결과, 인계 |
+| [`vision`](.opencode/agents/vision.md) | 사진·PDF·도면의 형상, 접점, 가림 분석 | 출처와 확인 수준을 포함한 관찰 표 |
+| [`design`](.opencode/agents/design.md) | 좌표, 부품 계층, 장착, 동작 결정 | 조립 명세와 검사 조건 |
+| [`modeling`](.opencode/agents/modeling.md) | 형상, 연결부, 필요한 동작 구현 | 모델·내보낸 파일·렌더 |
+| [`viewer`](.opencode/agents/viewer.md) | 뷰어의 부품 선택과 표시, 애니메이션 연결 | 뷰어 변경과 실제 조작 결과 |
+| [`review`](.opencode/agents/review.md) | 근거와 모델·산출물 대조 | 결함 목록과 재현 방법 |
 
-앞의 세 파일은 실제 Codex 작업 분담과 공개 구현을 바탕으로 재작성했습니다. PDF 역할은 CG6300 조사 과정에서 HT044 사진집 109–110쪽을 대조했던 사례를 독립 지침으로 구성했습니다. 당시 별도 Vision 에이전트 호출은 확인되지 않았습니다. [실제 작업 사례와 시작 프롬프트](docs/oneview/WORKFLOW.md) · [고정 커밋 빌드와 구현 비교](docs/oneview/REPRODUCE.md)
+## 자기 프로젝트에 적용하기
 
-## 내려받아 적용하기
-
-공개 OneView 소스를 대상으로 먼저 연습하려면 Windows PowerShell에서 아래 명령을 실행합니다. 첫 두 명령은 두 폴더가 없는 상위 디렉터리에서 실행합니다. 역할 파일에 있는 `src/`와 조사 문서 경로는 `eqp_modeling`을 기준으로 합니다.
+작업할 프로젝트 루트의 PowerShell에서 실행합니다. 복사 대상에 이름이 겹치면 변경하기 전에 중단합니다.
 
 ```powershell
-git clone https://github.com/chjw980-sys/eqp-modeling-agents.git
-git clone -c core.autocrlf=false --branch feature/cg6300-oneview-mvp https://github.com/chjw980-sys/eqp_modeling.git
-git -C ./eqp_modeling switch --detach 2ae3f5055c6cecbaf1ac46ca4f15e3f47df623cd
-New-Item -ItemType Directory -Force -Path ./eqp_modeling/.opencode/agents | Out-Null
-$roles = 'cg6300-detail', 'semvision-modeling', 'oneview-workspace-ui', 'oneview-pdf-vision'
+git clone https://github.com/chjw980-sys/eqp-modeling-agents.git ../eqp-modeling-agents
+$roles = 'orchestrator', 'vision', 'design', 'modeling', 'viewer', 'review'
+$agentDir = './.opencode/agents'
+$sharedDir = '../eqp-modeling-agents/.opencode/agents'
 foreach ($role in $roles) {
-    $source = "./eqp-modeling-agents/.opencode/agents/$role.md"
-    $destination = "./eqp_modeling/.opencode/agents/$role.md"
-    if (Test-Path -LiteralPath $destination) { throw "Compare the existing agent first: $destination" }
-    Copy-Item -LiteralPath $source -Destination $destination
+    if (!(Test-Path -LiteralPath "$sharedDir/$role.md" -PathType Leaf)) {
+        throw "Missing shared agent: $role"
+    }
+    if (Test-Path -LiteralPath "$agentDir/$role.md") {
+        throw "Compare the existing agent first: $role"
+    }
 }
-Set-Location ./eqp_modeling
+New-Item -ItemType Directory -Force -Path $agentDir | Out-Null
+foreach ($role in $roles) {
+    Copy-Item -LiteralPath "$sharedDir/$role.md" -Destination $agentDir
+}
 ```
 
-OpenCode에서 `eqp_modeling`을 열고 `@cg6300-detail`처럼 파일명을 입력합니다. 역할 문서의 **요청 예시**부터 실행하고 **완료 기준**으로 결과를 확인합니다. 기존 프로젝트에 적용할 때는 복사 대상 경로를 바꿉니다. 위임 기능이 없는 도구에서는 역할 파일의 본문을 순서대로 붙여넣을 수 있습니다. 사내 Codemate에서 등록·위임은 미검증입니다.
+OpenCode에서 해당 프로젝트를 열고 주 에이전트로 `orchestrator`를 선택합니다. 기존 공유 저장소가 있으면 `git -C ../eqp-modeling-agents pull --ff-only`로 내려받고 설치 명령의 첫 줄을 생략합니다. 이미 등록한 역할은 기존 정의와 비교해 갱신합니다. 위임을 지원하지 않는 도구에서는 역할의 Markdown 본문을 작업 순서대로 적용합니다. 사내 Codemate에서의 등록·위임은 미검증입니다. [OpenCode 에이전트 문서](https://opencode.ai/docs/agents/)
 
-## 기존 V7 설계 역할
+이전 배포본에서 복사한 설비별 정의는 각 대상 프로젝트에 남아 있을 수 있습니다. 범용 역할만 목록에 표시하려면 해당 파일을 `.opencode/agents/` 밖으로 옮깁니다. 공유 저장소에서는 [실습 지침](docs/oneview/roles/)에서 찾을 수 있습니다.
 
-[Equipment 3D OneView V7 R9](https://github.com/chjw980-sys/eqp_modeling/blob/94eaf2331ca77d04ce38420252a35e57cb55b175/Equipment_3D_OneView_V7.md)의 범용 설계 역할은 다음 파일에서 사용할 수 있습니다.
+## 복사해서 쓰는 요청
 
-- [Orchestrator](.opencode/agents/orchestrator.md): 전체 계획과 단계별 검증
-- [Vision](.opencode/agents/vision.md): 사진·도면 근거 추출
-- [Design](.opencode/agents/design.md): 부품 및 조립 명세
-- [Modeling](.opencode/agents/modeling.md): 형상 구현 및 테스트
-- [Review](.opencode/agents/review.md): 독립 검토
+```text
+대상 설비/구성: [설비명, 모델 또는 설치 구성]
+작업 범위: [전체 설비 또는 모듈·부품과 요청 변경]
+입력 자료: [승인된 사진·도면·PDF 경로 또는 공개 링크]
+대상 프로젝트/도구: [현재 프로젝트와 사용하는 3D 도구]
+산출물: [프로젝트 원본, STEP·GLB 등 내보내기 형식, 필요 시 뷰어]
+완료 기준: [필요한 외형, 접점, 동작과 검증 방법]
 
-V7 흐름은 해당 정의를 대상 프로젝트에 복사한 뒤 `orchestrator`를 선택합니다. 위임을 지원하지 않는 환경에서는 Vision → Design → Modeling → Review 순서로 진행합니다. 도구와 모델 접근은 실행 환경의 권한을 따릅니다.
+기존 파일, 좌표계, 조립 계층과 빌드 절차를 확인해. 작업에 필요한 역할을 호출하고, 각 부품에서 확인된 내용과 추정한 내용을 기록해. 모델에서 연결부와 동작을 확인한 뒤 실행한 검사와 미확인 항목을 보고해.
+```
+
+예를 들어 신규 이송 모듈은 사진 근거 → 조립 명세 → 형상 → 검토를 진행합니다. 기존 장비의 트리에서 부품을 선택하는 기능은 뷰어와 검토 역할부터 적용할 수 있습니다.
+
+- [합성 예제로 처음 연습하기](docs/examples/conveyor-module.md)
+- [실제 OneView 작업 사례](docs/oneview/WORKFLOW.md)
+- [공개 OneView 빌드 및 변경 전후 재현](docs/oneview/REPRODUCE.md)
+
+팀 저장소에는 공유 가능한 역할 정의와 문서를 올립니다. 조직 자료와 프로젝트 산출물은 각 팀의 승인된 환경과 저장 위치를 따릅니다.
